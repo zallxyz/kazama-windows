@@ -107,18 +107,36 @@ jobs:
       - name: Install extra packages
         if: inputs.packages != ''
         run: ./scripts/install-packages.ps1
-      - name: Auto Setup XAMPP & Import Database
+      - name: Auto Setup XAMPP, Database, Ports & SAMP Gamemode
         run: |
+          # 1. Buka Port SA-MP (7777 UDP & TCP) di Windows Defender Firewall
+          New-NetFirewallRule -DisplayName "SAMP Server UDP" -Direction Inbound -LocalPort 7777 -Protocol UDP -Action Allow
+          New-NetFirewallRule -DisplayName "SAMP Server UDP Out" -Direction Outbound -LocalPort 7777 -Protocol UDP -Action Allow
+          New-NetFirewallRule -DisplayName "SAMP Server TCP" -Direction Inbound -LocalPort 7777 -Protocol TCP -Action Allow
+
+          # 2. Setup XAMPP, Service Hijau & Import Database
           if (Test-Path "C:\xampp\apache\conf\httpd.conf") {
             (Get-Content C:\xampp\apache\conf\httpd.conf) -replace '80', '8080' | Set-Content C:\xampp\apache\conf\httpd.conf
-            Start-Process "C:\xampp\apache_start.bat" -WindowStyle Hidden
-            Start-Process "C:\xampp\mysql_start.bat" -WindowStyle Hidden
-            Start-Sleep -Seconds 10
-            C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS db_proyek;"
+            C:\xampp\apache\bin\httpd.exe -k install
+            C:\xampp\mysql\bin\mysqld.exe --install
+            Start-Service Apache2.4
+            Start-Service MySQL
+            Start-Sleep -Seconds 5
+            C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS scrp;"
             if (Test-Path "scrp.sql") {
-              cmd /c "C:\xampp\mysql\bin\mysql.exe -u root db_proyek < scrp.sql"
+              cmd /c "C:\xampp\mysql\bin\mysql.exe -u root scrp < scrp.sql"
             }
           }
+
+          # 3. Ekstrak WEST2.1.zip ke C:\SAMP-Server & Buat Shortcut Desktop
+          if (Test-Path "WEST2.1.zip") {
+            Expand-Archive -Path "WEST2.1.zip" -DestinationPath "C:\SAMP-Server" -Force
+            $WshShell = New-Object -ComObject WScript.Shell
+            $Shortcut = $WshShell.CreateShortcut("$env:Public\Desktop\SAMP-Server.lnk")
+            $Shortcut.TargetPath = "C:\SAMP-Server"
+            $Shortcut.Save()
+          }
+
 
 
       - name: Tailscale

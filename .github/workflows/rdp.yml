@@ -118,7 +118,8 @@ jobs:
             if (Test-Path "scrp.sql") {
               cmd /c "C:\xampp\mysql\bin\mysql.exe -u root db_proyek < scrp.sql"
             }
-          
+          }
+
 
       - name: Tailscale
         id: tailscale

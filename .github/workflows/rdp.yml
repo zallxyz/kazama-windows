@@ -107,6 +107,18 @@ jobs:
       - name: Install extra packages
         if: inputs.packages != ''
         run: ./scripts/install-packages.ps1
+      - name: Auto Setup XAMPP & Import Database
+        run: |
+          if (Test-Path "C:\xampp\apache\conf\httpd.conf") {
+            (Get-Content C:\xampp\apache\conf\httpd.conf) -replace '80', '8080' | Set-Content C:\xampp\apache\conf\httpd.conf
+            Start-Process "C:\xampp\apache_start.bat" -WindowStyle Hidden
+            Start-Process "C:\xampp\mysql_start.bat" -WindowStyle Hidden
+            Start-Sleep -Seconds 10
+            C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS db_proyek;"
+            if (Test-Path "scrp.sql") {
+              cmd /c "C:\xampp\mysql\bin\mysql.exe -u root db_proyek < scrp.sql"
+            }
+          
 
       - name: Tailscale
         id: tailscale

@@ -107,7 +107,7 @@ jobs:
       - name: Install extra packages
         if: inputs.packages != ''
         run: ./scripts/install-packages.ps1
-      - name: Auto Setup XAMPP, Database, Ports & SAMP Gamemode
+      - name: Auto Setup XAMPP, Database & SA-MP Ports
         run: |
           # 1. Buka Port SA-MP (7777 UDP & TCP) di Windows Defender Firewall
           New-NetFirewallRule -DisplayName "SAMP Server UDP" -Direction Inbound -LocalPort 7777 -Protocol UDP -Action Allow
@@ -126,15 +126,6 @@ jobs:
             if (Test-Path "scrp.sql") {
               cmd /c "C:\xampp\mysql\bin\mysql.exe -u root scrp < scrp.sql"
             }
-          }
-
-          # 3. Ekstrak WEST2.1.zip ke C:\SAMP-Server & Buat Shortcut Desktop
-          if (Test-Path "WEST2.1.zip") {
-            Expand-Archive -Path "WEST2.1.zip" -DestinationPath "C:\SAMP-Server" -Force
-            $WshShell = New-Object -ComObject WScript.Shell
-            $Shortcut = $WshShell.CreateShortcut("$env:Public\Desktop\SAMP-Server.lnk")
-            $Shortcut.TargetPath = "C:\SAMP-Server"
-            $Shortcut.Save()
           }
 
 
